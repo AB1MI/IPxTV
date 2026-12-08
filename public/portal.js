@@ -1,0 +1,579 @@
+'use strict';
+
+(function () {
+  const FIREBASE_BASE_CONFIG = {
+    authDomain: 'livefyiptv.firebaseapp.com',
+    projectId: 'gen-lang-client-0569752142',
+    storageBucket: 'gen-lang-client-0569752142.firebasestorage.app',
+    messagingSenderId: '393236362373',
+    appId: '1:393236362373:web:bd930b5b9c1ff63bf725ec',
+  };
+  const FIRESTORE_DATABASE_ID = 'ai-studio-android-remixliv-906b97c0-8031-4ae9-8aad-6fe70f679059';
+  const REPO_OWNER = 'ADMsHUB';
+  const REPO_NAME = 'IPTV';
+  const RELEASES_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=100`;
+  const ABSUP_USER_API = 'https://api.github.com/users/ABsUP';
+  const CONTRIBUTORS_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contributors?per_page=20`;
+  const TELEMETRY_VISITOR_KEY = 'admxtv_telemetry_visitor_v1';
+  const RELEASES_CACHE_KEY = 'admxtv_gh_releases_cache_v3';
+
+  const depthMeta = document.querySelector('meta[name="admxtv-depth"]');
+  const DEPTH = depthMeta ? Number(depthMeta.getAttribute('content') || 0) : 0;
+  const ROOT_PREFIX = DEPTH > 0 ? '../'.repeat(DEPTH) : './';
+
+  function routeUrl(rel) {
+    if (!rel || rel === './' || rel === '/') return `${ROOT_PREFIX}`;
+    return `${ROOT_PREFIX}${rel}`;
+  }
+
+  function showPortalToast(msg) {
+    let el = document.getElementById('portalToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'portalToast';
+      el.className = 'portal-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function formatNumber(n) {
+    const val = Number(n) || 0;
+    return val.toLocaleString('en-US');
+  }
+
+  function formatBytes(bytes) {
+    const b = Number(bytes) || 0;
+    if (b <= 0) return 'N/A';
+    const mb = b / (1024 * 1024);
+    if (mb >= 1) return `${mb.toFixed(1)} MB`;
+    return `${Math.round(b / 1024)} KB`;
+  }
+
+  function mountPortalChrome(activeRoute) {
+    const header = document.getElementById('portalHeader');
+    if (header) {
+      header.className = 'portal-header';
+      header.innerHTML = `
+        <div class="portal-header-inner">
+          <a href="${routeUrl('')}" class="portal-brand">
+            <img src="${routeUrl('assets/admxtv-logo-sm.webp')}" alt="ADMxTV">
+            <span class="portal-brand-name">ADM<span>x</span>TV</span>
+            <span class="portal-badge">Ad-Free</span>
+          </a>
+          <nav class="portal-nav" aria-label="Primary navigation">
+            <a href="${routeUrl('')}" class="portal-nav-link ${activeRoute === 'home' ? 'active' : ''}">
+              <i class="fas fa-home"></i> Home
+            </a>
+            <a href="${routeUrl('APPs/')}" class="portal-nav-link ${activeRoute === 'apps' ? 'active' : ''}">
+              <i class="fas fa-th-large"></i> APPs
+            </a>
+            <a href="${routeUrl('APPs/V/')}" class="portal-nav-link ${activeRoute === 'versions' ? 'active' : ''}">
+              <i class="fas fa-layer-group"></i> All Versions
+            </a>
+            <a href="${routeUrl('RoadMap/')}" class="portal-nav-link ${activeRoute === 'roadmap' ? 'active' : ''}">
+              <i class="fas fa-map-signs"></i> RoadMap
+            </a>
+            <a href="${routeUrl('Status/')}" class="portal-nav-link ${activeRoute === 'status' ? 'active' : ''}">
+              <i class="fas fa-wave-square"></i> Status
+            </a>
+            <a href="${routeUrl('WEB/')}" class="portal-nav-link web-cta ${activeRoute === 'web' ? 'active' : ''}">
+              <i class="fas fa-play-circle"></i> WEB Player
+            </a>
+          </nav>
+          <div class="portal-header-actions">
+            <a href="https://github.com/ADMsHUB/IPTV" target="_blank" rel="noopener noreferrer" class="portal-gh-btn" title="ADMxTV on GitHub">
+              <i class="fab fa-github"></i>
+              <span>GitHub</span>
+            </a>
+            <a href="https://t.me/s/ABWEBS" target="_blank" rel="noopener noreferrer" class="portal-tg-btn" title="Join 💻𝗔𝗕𝘀⚡𝗪𝗘𝗕🛡️ on Telegram">
+              <i class="fab fa-telegram-plane"></i>
+              <span>💻𝗔𝗕𝘀⚡𝗪𝗘𝗕🛡️</span>
+            </a>
+            <a href="${routeUrl('APPs/')}" class="portal-dl-cta" title="Download ADMxTV Apps">
+              <i class="fas fa-download"></i>
+              <span>Download</span>
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    const footer = document.getElementById('portalFooter');
+    if (footer) {
+      footer.className = 'portal-footer';
+      footer.innerHTML = `
+        <div class="portal-footer-inner">
+          <div class="portal-footer-brand">
+            <img src="${routeUrl('assets/admxtv-logo-sm.webp')}" alt="ADMxTV" style="height:28px;width:auto;aspect-ratio:3/2;object-fit:contain;background:#000935;border-radius:7px;border:1px solid rgba(139,92,246,0.35);">
+            <div>
+              <strong>ADMxTV</strong> &bull;
+              <span>One ecosystem. Every screen.</span> &bull;
+              Author:
+              <a href="https://github.com/ABsUP" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);font-weight:700;">@ABsUP</a>
+              &bull;
+              <a href="mailto:ADMsHUB@ABsUP.dev" style="color:var(--text-muted);">ADMsHUB@ABsUP.dev</a>
+            </div>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+            <a href="${routeUrl('APPs/')}">APPs</a>
+            <a href="${routeUrl('APPs/V/')}" style="color:var(--cyan);font-weight:700;">All Versions</a>
+            <a href="${routeUrl('RoadMap/')}">RoadMap</a>
+            <a href="${routeUrl('Status/')}">Status</a>
+            <a href="${routeUrl('WEB/')}">WEB</a>
+            <a href="${routeUrl('PrivacyPolicy/')}">Privacy Policy</a>
+            <a href="${routeUrl('TermsAndConditions/')}">Terms &amp; Conditions</a>
+            <a href="${routeUrl('DMCA/')}">DMCA</a>
+            <a href="https://t.me/s/ABWEBS" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;">Telegram</a>
+            <a href="https://github.com/ADMsHUB/IPTV" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  let resolvedConfigPromise = null;
+  function isValidFirebaseApiKey(key) {
+    return String(key || '').trim().length > 0;
+  }
+
+  function resolveFirebaseConfig() {
+    if (resolvedConfigPromise) return resolvedConfigPromise;
+    resolvedConfigPromise = (async () => {
+      const injected = typeof window !== 'undefined' ? window.__ADMXTV_FIREBASE_CONFIG__ : null;
+      if (injected && isValidFirebaseApiKey(injected.apiKey)) {
+        return {
+          ...FIREBASE_BASE_CONFIG,
+          ...injected,
+          apiKey: String(injected.apiKey).trim(),
+          authDomain: 'livefyiptv.firebaseapp.com',
+        };
+      }
+
+      const candidates = [routeUrl('firebase-config.json')];
+      const host = typeof location !== 'undefined' ? (location.hostname || '').toLowerCase() : '';
+      if (host.endsWith('.web.app') || host.endsWith('.firebaseapp.com')) {
+        candidates.unshift('/__/firebase/init.json');
+      } else {
+        candidates.push('https://livefyiptv.web.app/__/firebase/init.json');
+      }
+
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const rawKey = json && typeof json.apiKey === 'string' ? json.apiKey.trim() : '';
+          if (isValidFirebaseApiKey(rawKey)) {
+            return { ...FIREBASE_BASE_CONFIG, ...json, apiKey: rawKey, authDomain: 'livefyiptv.firebaseapp.com' };
+          }
+        } catch (_) {}
+      }
+      return null;
+    })();
+    return resolvedConfigPromise;
+  }
+
+  let fsReadyPromise = null;
+  function getFirestoreBundle() {
+    if (fsReadyPromise) return fsReadyPromise;
+    fsReadyPromise = (async () => {
+      try {
+        const fbConfig = await resolveFirebaseConfig();
+        if (!fbConfig) return null;
+        const [appMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
+        ]);
+        const app = appMod.getApps().length > 0 ? appMod.getApp() : appMod.initializeApp(fbConfig);
+        const db = fsMod.getFirestore(app, FIRESTORE_DATABASE_ID);
+        return { appMod, fsMod, db };
+      } catch (_) {
+        return null;
+      }
+    })();
+    return fsReadyPromise;
+  }
+
+  const EMPTY_METRICS = {
+    totalUsers: 0,
+    guestUsers: 0,
+    signedInUsers: 0,
+    totalDownloads: 0,
+    androidDownloads: 0,
+    windowsDownloads: 0,
+    macosDownloads: 0,
+    linuxDownloads: 0,
+    iosDownloads: 0,
+    webDownloads: 0,
+  };
+
+  async function incrementPublicMetric(deltas) {
+    const bundle = await getFirestoreBundle();
+    if (!bundle) return null;
+    const { fsMod, db } = bundle;
+    const ref = fsMod.doc(db, 'public_metrics', 'live');
+    try {
+      const result = await fsMod.runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) {
+          const initial = {
+            ...EMPTY_METRICS,
+            updatedAt: fsMod.serverTimestamp(),
+          };
+          Object.keys(deltas).forEach((k) => {
+            if (k in EMPTY_METRICS) {
+              initial[k] = Math.min(1, Math.max(0, Number(deltas[k]) || 0));
+            }
+          });
+          tx.set(ref, initial);
+          return initial;
+        }
+        const curr = snap.data() || {};
+        const nextUpdate = { updatedAt: fsMod.serverTimestamp() };
+        Object.keys(deltas).forEach((k) => {
+          if (k in EMPTY_METRICS) {
+            const base = Number(curr[k]) || 0;
+            const inc = Math.min(1, Math.max(0, Number(deltas[k]) || 0));
+            nextUpdate[k] = base + inc;
+          }
+        });
+        tx.update(ref, nextUpdate);
+        return { ...curr, ...nextUpdate };
+      });
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchLiveMetrics() {
+    const bundle = await getFirestoreBundle();
+    if (!bundle) return { ...EMPTY_METRICS };
+    const { fsMod, db } = bundle;
+    try {
+      const snap = await fsMod.getDoc(fsMod.doc(db, 'public_metrics', 'live'));
+      if (!snap.exists()) return { ...EMPTY_METRICS };
+      return { ...EMPTY_METRICS, ...(snap.data() || {}) };
+    } catch (_) {
+      return { ...EMPTY_METRICS };
+    }
+  }
+
+  async function subscribeLiveMetrics(callback) {
+    const bundle = await getFirestoreBundle();
+    if (!bundle) {
+      callback({ ...EMPTY_METRICS });
+      return () => {};
+    }
+    const { fsMod, db } = bundle;
+    return fsMod.onSnapshot(
+      fsMod.doc(db, 'public_metrics', 'live'),
+      (snap) => {
+        if (snap.exists()) {
+          callback({ ...EMPTY_METRICS, ...(snap.data() || {}) });
+        } else {
+          callback({ ...EMPTY_METRICS });
+        }
+      },
+      () => callback({ ...EMPTY_METRICS })
+    );
+  }
+
+  async function registerGuestVisitOnce() {
+    try {
+      if (localStorage.getItem(TELEMETRY_VISITOR_KEY)) return;
+      localStorage.setItem(TELEMETRY_VISITOR_KEY, String(Date.now()));
+      await incrementPublicMetric({ totalUsers: 1, guestUsers: 1 });
+    } catch (_) {}
+  }
+
+  async function recordAppDownload(deviceKey) {
+    const keyMap = {
+      android: 'androidDownloads',
+      windows: 'windowsDownloads',
+      macos: 'macosDownloads',
+      linux: 'linuxDownloads',
+      ios: 'iosDownloads',
+      web: 'webDownloads',
+    };
+    const field = keyMap[deviceKey];
+    if (!field) return null;
+    return incrementPublicMetric({ totalDownloads: 1, [field]: 1 });
+  }
+
+  function classifyAssetPlatform(name) {
+    const lower = String(name || '').toLowerCase();
+    if (!lower || lower.endsWith('.blockmap') || lower.endsWith('.sig') || lower.endsWith('.yml') || lower.endsWith('.yaml')) {
+      return null;
+    }
+    if (lower.endsWith('.apk') || lower.endsWith('.aab') || lower.endsWith('.xapk')) return 'android';
+    if (lower.endsWith('.exe') || lower.endsWith('.msi') || lower.includes('-win-')) return 'windows';
+    if (lower.endsWith('.dmg') || lower.includes('-mac-') || lower.includes('macos') || (lower.endsWith('.zip') && lower.includes('mac'))) return 'macos';
+    if (lower.endsWith('.appimage') || lower.endsWith('.deb') || lower.endsWith('.rpm') || lower.includes('-linux-')) return 'linux';
+    if (lower.endsWith('.ipa') || lower.includes('-ios-')) return 'ios';
+    if (lower.includes('-web') && lower.endsWith('.zip')) return 'web';
+    return null;
+  }
+
+  function assetPriorityScore(platform, name) {
+    const lower = String(name || '').toLowerCase();
+    if (platform === 'android') {
+      if (lower.endsWith('.apk')) return 100;
+      if (lower.endsWith('.xapk')) return 70;
+      if (lower.endsWith('.aab')) return 10;
+    }
+    if (platform === 'windows') {
+      if (lower.endsWith('.exe') && lower.includes('setup')) return 100;
+      if (lower.endsWith('.exe') && !lower.includes('portable')) return 90;
+      if (lower.endsWith('.exe')) return 75;
+      if (lower.endsWith('.msi')) return 70;
+    }
+    if (platform === 'macos') {
+      if (lower.endsWith('.dmg')) return 100;
+      if (lower.endsWith('.zip')) return 60;
+    }
+    if (platform === 'linux') {
+      if (lower.endsWith('.appimage')) return 100;
+      if (lower.endsWith('.deb')) return 80;
+    }
+    if (platform === 'ios' && lower.endsWith('.ipa')) return 100;
+    if (platform === 'web' && lower.endsWith('.zip')) return 100;
+    return 50;
+  }
+
+  async function fetchGitHubReleasesSummary() {
+    try {
+      const cachedRaw = sessionStorage.getItem(RELEASES_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Date.now() - cached.ts < 5 * 60 * 1000) {
+          return cached.data;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const res = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const releases = await res.json();
+      const perPlatform = { android: 0, windows: 0, macos: 0, linux: 0, ios: 0, web: 0 };
+      const latestAssets = { android: [], windows: [], macos: [], linux: [], ios: [], web: [] };
+      const latestTagByPlatform = {};
+      let totalDownloads = 0;
+
+      const list = (Array.isArray(releases) ? releases : []).filter((rel) => !rel.draft);
+      list.forEach((rel) => {
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        assets.forEach((asset) => {
+          const count = Number(asset.download_count) || 0;
+          totalDownloads += count;
+          const plat = classifyAssetPlatform(asset.name);
+          if (plat) {
+            perPlatform[plat] += count;
+            if (!latestTagByPlatform[plat]) {
+              latestTagByPlatform[plat] = rel.tag_name;
+            }
+            if (latestTagByPlatform[plat] === rel.tag_name) {
+              latestAssets[plat].push({
+                name: asset.name,
+                size: asset.size,
+                downloads: count,
+                url: asset.browser_download_url,
+                releaseTag: rel.tag_name,
+              });
+            }
+          }
+        });
+      });
+
+      Object.keys(latestAssets).forEach((plat) => {
+        latestAssets[plat].sort((a, b) => assetPriorityScore(plat, b.name) - assetPriorityScore(plat, a.name));
+      });
+
+      const summary = {
+        ok: true,
+        latestTag: list[0] ? list[0].tag_name : 'v1.1.01',
+        latestPublishedAt: list[0] ? list[0].published_at : '',
+        latestUrl: list[0] ? list[0].html_url : `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`,
+        releaseCount: list.length,
+        totalDownloads,
+        perPlatform,
+        latestAssets,
+        releases: list,
+      };
+      try {
+        sessionStorage.setItem(RELEASES_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: summary }));
+      } catch (_) {}
+      return summary;
+    } catch (_) {
+      return {
+        ok: false,
+        latestTag: 'v1.1.01',
+        latestPublishedAt: '',
+        latestUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`,
+        releaseCount: 0,
+        totalDownloads: 0,
+        perPlatform: { android: 0, windows: 0, macos: 0, linux: 0, ios: 0, web: 0 },
+        latestAssets: { android: [], windows: [], macos: [], linux: [], ios: [], web: [] },
+        releases: [],
+      };
+    }
+  }
+
+  async function fetchStatusFeed() {
+    try {
+      const res = await fetch(`${routeUrl('data/status.json')}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('status unavailable');
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchAbSupProfile() {
+    try {
+      const [userRes, contribRes] = await Promise.all([
+        fetch(ABSUP_USER_API, { headers: { Accept: 'application/vnd.github+json' } }),
+        fetch(CONTRIBUTORS_API, { headers: { Accept: 'application/vnd.github+json' } }),
+      ]);
+      const user = userRes.ok ? await userRes.json() : null;
+      const contributors = contribRes.ok ? await contribRes.json() : [];
+      const abEntry = Array.isArray(contributors)
+        ? contributors.find((c) => String(c.login || '').toLowerCase() === 'absup')
+        : null;
+      return {
+        login: (user && user.login) || 'ABsUP',
+        name: (user && user.name) || 'ABsUP',
+        avatarUrl: (user && user.avatar_url) || 'https://github.com/ABsUP.png',
+        htmlUrl: (user && user.html_url) || 'https://github.com/ABsUP',
+        bio: (user && user.bio) || 'Core Author & Multi-Platform Contributor for ADMxTV.',
+        contributions: abEntry ? abEntry.contributions : null,
+      };
+    } catch (_) {
+      return {
+        login: 'ABsUP',
+        name: 'ABsUP',
+        avatarUrl: 'https://github.com/ABsUP.png',
+        htmlUrl: 'https://github.com/ABsUP',
+        bio: 'Core Author & Multi-Platform Contributor for ADMxTV.',
+        contributions: null,
+      };
+    }
+  }
+
+  async function probeBrowserEndpoint(ep) {
+    const start = performance.now();
+    try {
+      const res = await fetch(ep.url, {
+        method: ep.method || 'GET',
+        mode: ep.corsMode || 'no-cors',
+        cache: 'no-store',
+      });
+      const latencyMs = Math.max(1, Math.round(performance.now() - start));
+      const isOk = res.type === 'opaque' || res.ok;
+      return {
+        ...ep,
+        status: isOk ? (latencyMs > 2500 ? 'degraded' : 'up') : 'down',
+        httpCode: res.type === 'opaque' ? 'OK' : res.status,
+        latencyMs,
+      };
+    } catch (_) {
+      return {
+        ...ep,
+        status: 'down',
+        httpCode: 'ERR',
+        latencyMs: Math.max(1, Math.round(performance.now() - start)),
+      };
+    }
+  }
+
+  function mergeCombinedMetrics(fsMetrics, ghSummary, statusFeed) {
+    const feedGh = (statusFeed && statusFeed.github && statusFeed.github.perPlatformDownloads) || {};
+    const ghPlat = ghSummary && ghSummary.ok ? ghSummary.perPlatform : feedGh;
+    const perDevice = {
+      android: (Number(ghPlat.android) || 0) + (Number(fsMetrics.androidDownloads) || 0),
+      windows: (Number(ghPlat.windows) || 0) + (Number(fsMetrics.windowsDownloads) || 0),
+      macos: (Number(ghPlat.macos) || 0) + (Number(fsMetrics.macosDownloads) || 0),
+      linux: (Number(ghPlat.linux) || 0) + (Number(fsMetrics.linuxDownloads) || 0),
+      ios: (Number(ghPlat.ios) || 0) + (Number(fsMetrics.iosDownloads) || 0),
+      web: (Number(ghPlat.web) || 0) + (Number(fsMetrics.webDownloads) || 0),
+    };
+    const totalDownloads = Object.values(perDevice).reduce((a, b) => a + b, 0);
+    return {
+      totalUsers: Number(fsMetrics.totalUsers) || 0,
+      guestUsers: Number(fsMetrics.guestUsers) || 0,
+      signedInUsers: Number(fsMetrics.signedInUsers) || 0,
+      totalDownloads,
+      perDevice,
+      githubDownloads: (ghSummary && ghSummary.ok ? ghSummary.totalDownloads : Number(statusFeed?.github?.totalReleaseDownloads || 0)) || 0,
+      livePortalClicks: Number(fsMetrics.totalDownloads) || 0,
+    };
+  }
+
+  function initLegalLanguageSwitcher(defaultLang = 'en') {
+    const STORAGE_KEY = 'admxtv_legal_lang';
+    let current = defaultLang;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'en' || saved === 'bn') current = saved;
+    } catch (_) {}
+
+    function applyLang(lang) {
+      const safe = lang === 'bn' ? 'bn' : 'en';
+      document.body.setAttribute('data-legal-lang', safe);
+      document.documentElement.setAttribute('lang', safe);
+      document.querySelectorAll('.legal-lang-btn[data-lang]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-lang') === safe;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, safe);
+      } catch (_) {}
+    }
+
+    document.querySelectorAll('.legal-lang-btn[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyLang(btn.getAttribute('data-lang'));
+      });
+    });
+
+    applyLang(current);
+  }
+
+  async function copyContactEmail(email = 'ADMsHUB@ABsUP.dev') {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(email);
+      }
+      showPortalToast(`Copied ${email}`);
+    } catch (_) {
+      showPortalToast(email);
+    }
+  }
+
+  window.ADMxTVPortal = {
+    routeUrl,
+    mountPortalChrome,
+    showPortalToast,
+    formatNumber,
+    formatBytes,
+    classifyAssetPlatform,
+    assetPriorityScore,
+    registerGuestVisitOnce,
+    recordAppDownload,
+    fetchLiveMetrics,
+    subscribeLiveMetrics,
+    fetchGitHubReleasesSummary,
+    fetchStatusFeed,
+    fetchAbSupProfile,
+    probeBrowserEndpoint,
+    mergeCombinedMetrics,
+    initLegalLanguageSwitcher,
+    copyContactEmail,
+  };
+})();

@@ -1,0 +1,516 @@
+# Progressive Multi-Platform Release Workflow (authored & maintained with @ABsUP)
+name: "🧠 ADMxTV // ABxAG Release Protocol"
+run-name: "🛸 ABxAG CORE • ADMxTV ${{ github.event.inputs.tag_name || github.ref_name }} • BUILD SEQUENCE"
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag ('auto' -> v1.1.01, v1.1.02 ... v1.1.09, v1.2.0)"
+        required: true
+        default: "auto"
+      release_name:
+        description: "Release title ('auto' uses ADMxTV <tag>)"
+        required: true
+        default: "auto"
+      prerelease:
+        description: "Mark as pre-release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  meta:
+    name: 🧠 01 // ABxAG CORE • Release Initialization
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      semver: ${{ steps.resolve.outputs.semver }}
+      title: ${{ steps.resolve.outputs.title }}
+      prerelease: ${{ steps.resolve.outputs.prerelease }}
+    steps:
+      - name: ⏱️ Mark ABxAG Core start timestamp
+        id: timer
+        shell: bash
+        run: echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: 📥 Checkout repository & tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🟢 Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 🧭 Resolve release version & metadata
+        id: resolve
+        env:
+          INPUT_TAG_NAME: ${{ github.event.inputs.tag_name }}
+          INPUT_RELEASE_NAME: ${{ github.event.inputs.release_name }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          META_JSON=$(node .github/scripts/resolve-version.js)
+          echo "Resolved metadata: $META_JSON"
+          TAG=$(node -e "console.log(JSON.parse(process.argv[1]).tag)" "$META_JSON")
+          SEMVER=$(node -e "console.log(JSON.parse(process.argv[1]).semver)" "$META_JSON")
+          TITLE=$(node -e "console.log(JSON.parse(process.argv[1]).title)" "$META_JSON")
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            PRERELEASE="${{ github.event.inputs.prerelease }}"
+          else
+            PRERELEASE="false"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "semver=${SEMVER}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=${PRERELEASE}" >> "$GITHUB_OUTPUT"
+
+      - name: 📝 Prepare release notes
+        shell: bash
+        run: |
+          TITLE="${{ steps.resolve.outputs.title }}"
+          sed "1s/^# .*/# ${TITLE}/" CHANGELOG.md > release-notes.md
+
+      - name: 🚀 Create or prepare GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+          tag_name: ${{ steps.resolve.outputs.tag }}
+          name: ${{ steps.resolve.outputs.title }}
+          body_path: release-notes.md
+          prerelease: ${{ steps.resolve.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+
+      - name: 📊 Publish ABxAG Core progress & ETA card
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          node .github/scripts/abxag-progress.js \
+            --mode=job-card \
+            --job=meta \
+            --status="${{ job.status }}" \
+            --started="${{ steps.timer.outputs.started }}" \
+            --tag="${{ steps.resolve.outputs.tag }}"
+
+  build-web:
+    name: 🌐 02 // WEB MATRIX • Deployment Package
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⏱️ Mark Web Matrix start timestamp
+        id: timer
+        shell: bash
+        run: echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 📦 Package Web Suite
+        env:
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+        shell: bash
+        run: |
+          mkdir -p dist staging
+          cp -r public/. staging/
+          if [ -n "$FIREBASE_WEB_API_KEY" ]; then
+            node -e "
+              const fs = require('fs');
+              const cfg = JSON.parse(fs.readFileSync('public/firebase-config.example.json', 'utf8'));
+              cfg.apiKey = process.env.FIREBASE_WEB_API_KEY;
+              fs.writeFileSync('staging/firebase-config.json', JSON.stringify(cfg, null, 2) + '\n');
+            "
+          fi
+          (cd staging && zip -r "../dist/ADMxTV-${{ needs.meta.outputs.tag }}-web.zip" .)
+
+      - name: ⬆️ Publish Web Suite asset
+        env:
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          bash .github/scripts/upload-release-asset.sh "${{ needs.meta.outputs.tag }}" dist/*.zip
+
+      - name: 📊 Publish Web Matrix progress & ETA card
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          if command -v node >/dev/null 2>&1; then
+            node .github/scripts/abxag-progress.js \
+              --mode=job-card \
+              --job=web \
+              --status="${{ job.status }}" \
+              --started="${{ steps.timer.outputs.started }}" \
+              --tag="${{ needs.meta.outputs.tag }}"
+          fi
+
+  build-android:
+    name: 🤖 03 // ANDROID MATRIX • App Payloads
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⏱️ Mark Android Matrix start timestamp
+        id: timer
+        shell: bash
+        run: echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ☕ Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: 🐘 Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: 🔐 Prepare Android signing & Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          FIREBASE_APPLET_CONFIG_XML: ${{ secrets.FIREBASE_APPLET_CONFIG_XML }}
+          FIREBASE_APPLET_CONFIG_XML_BASE64: ${{ secrets.FIREBASE_APPLET_CONFIG_XML_BASE64 }}
+        shell: bash
+        run: |
+          if [ ! -s debug.keystore ]; then
+            if [ -s debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore || true
+            fi
+            if [ ! -s debug.keystore ]; then
+              keytool -genkeypair -v -keystore debug.keystore \
+                -storepass android -alias androiddebugkey -keypass android \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+          if [ ! -s app/google-services.json ]; then
+            if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+              printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            elif [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+              echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            fi
+          fi
+          if [ ! -s app/src/main/res/values/firebase_applet_config.xml ]; then
+            mkdir -p app/src/main/res/values
+            if [ -n "$FIREBASE_APPLET_CONFIG_XML" ]; then
+              printf '%s\n' "$FIREBASE_APPLET_CONFIG_XML" > app/src/main/res/values/firebase_applet_config.xml
+            elif [ -n "$FIREBASE_APPLET_CONFIG_XML_BASE64" ]; then
+              echo "$FIREBASE_APPLET_CONFIG_XML_BASE64" | base64 -d > app/src/main/res/values/firebase_applet_config.xml
+            fi
+          fi
+
+      - name: 🏗️ Build APK, AAB & XAPK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          mkdir -p dist
+          TAG="${{ needs.meta.outputs.tag }}"
+          SEMVER="${{ needs.meta.outputs.semver }}"
+          APP_VERSION_NAME="${TAG#v}"
+          APP_VERSION_NAME="${APP_VERSION_NAME#V}"
+          IFS='.' read -r V_MAJ V_MIN V_PAT <<< "${SEMVER%%-*}"
+          APP_VERSION_CODE=$(( 10#${V_MAJ:-1} * 10000 + 10#${V_MIN:-1} * 100 + 10#${V_PAT:-0} ))
+          export APP_VERSION_NAME APP_VERSION_CODE
+          echo "Building Android versionName=${APP_VERSION_NAME} versionCode=${APP_VERSION_CODE}"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            export KEYSTORE_PATH="${{ github.workspace }}/my-upload-key.jks"
+            gradle :app:assembleRelease :app:bundleRelease --no-daemon \
+              -PAPP_VERSION_NAME="${APP_VERSION_NAME}" \
+              -PAPP_VERSION_CODE="${APP_VERSION_CODE}"
+            cp app/build/outputs/apk/release/app-release.apk "dist/ADMxTV-${TAG}-android.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "dist/ADMxTV-${TAG}-android.aab"
+          else
+            gradle :app:assembleDebug :app:bundleDebug --no-daemon \
+              -PAPP_VERSION_NAME="${APP_VERSION_NAME}" \
+              -PAPP_VERSION_CODE="${APP_VERSION_CODE}"
+            cp app/build/outputs/apk/debug/app-debug.apk "dist/ADMxTV-${TAG}-android.apk"
+            cp app/build/outputs/bundle/debug/app-debug.aab "dist/ADMxTV-${TAG}-android.aab"
+          fi
+          python3 .github/scripts/build_xapk.py \
+            --apk "dist/ADMxTV-${TAG}-android.apk" \
+            --out "dist/ADMxTV-${TAG}-android.xapk"
+
+      - name: ⬆️ Publish Android packages
+        env:
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          bash .github/scripts/upload-release-asset.sh "${{ needs.meta.outputs.tag }}" dist/*.apk dist/*.aab dist/*.xapk
+
+      - name: 📊 Publish Android Matrix progress & ETA card
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          if command -v node >/dev/null 2>&1; then
+            node .github/scripts/abxag-progress.js \
+              --mode=job-card \
+              --job=android \
+              --status="${{ job.status }}" \
+              --started="${{ steps.timer.outputs.started }}" \
+              --tag="${{ needs.meta.outputs.tag }}"
+          fi
+
+  build-desktop:
+    name: 🖥️ 04 // DESKTOP MATRIX • ${{ matrix.label }}
+    needs: meta
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: desktop_win
+            label: Windows
+            os: windows-latest
+            script: build:win
+          - key: desktop_mac
+            label: macOS
+            os: macos-latest
+            script: build:mac
+          - key: desktop_linux
+            label: Linux
+            os: ubuntu-latest
+            script: build:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: ⏱️ Mark Desktop (${{ matrix.label }}) start timestamp
+        id: timer
+        shell: bash
+        run: echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 📦 Install Desktop dependencies
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          npm version "${{ needs.meta.outputs.semver }}" --no-git-tag-version --allow-same-version
+
+      - name: 🔧 Inject Firebase Web config
+        env:
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+        shell: bash
+        run: |
+          if [ -n "$FIREBASE_WEB_API_KEY" ]; then
+            node -e "
+              const fs = require('fs');
+              const cfg = JSON.parse(fs.readFileSync('public/firebase-config.example.json', 'utf8'));
+              cfg.apiKey = process.env.FIREBASE_WEB_API_KEY;
+              fs.writeFileSync('public/firebase-config.json', JSON.stringify(cfg, null, 2) + '\n');
+            "
+          fi
+
+      - name: 🏗️ Build ${{ matrix.label }} installers
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        shell: bash
+        run: |
+          npm run ${{ matrix.script }}
+          TAG="${{ needs.meta.outputs.tag }}"
+          SEMVER="${{ needs.meta.outputs.semver }}"
+          for f in dist/ADMxTV-"${SEMVER}"-*; do
+            [ -e "$f" ] || continue
+            newname="${f/ADMxTV-${SEMVER}-/ADMxTV-${TAG}-}"
+            if [ "$f" != "$newname" ]; then
+              mv "$f" "$newname"
+            fi
+          done
+
+      - name: ⬆️ Publish ${{ matrix.label }} installers
+        env:
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          bash .github/scripts/upload-release-asset.sh "${{ needs.meta.outputs.tag }}" \
+            desktop/dist/*.exe \
+            desktop/dist/*.dmg \
+            desktop/dist/*.zip \
+            desktop/dist/*.AppImage \
+            desktop/dist/*.deb
+
+      - name: 📊 Publish Desktop (${{ matrix.label }}) progress & ETA card
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          node .github/scripts/abxag-progress.js \
+            --mode=job-card \
+            --job="${{ matrix.key }}" \
+            --status="${{ job.status }}" \
+            --started="${{ steps.timer.outputs.started }}" \
+            --tag="${{ needs.meta.outputs.tag }}"
+
+  build-ios:
+    name: 📱 05 // iOS MATRIX • Mobile Payload
+    needs: meta
+    runs-on: macos-latest
+    steps:
+      - name: ⏱️ Mark iOS Matrix start timestamp
+        id: timer
+        shell: bash
+        run: echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🛠️ Install XcodeGen
+        shell: bash
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+
+      - name: 📦 Stage Web bundle for iOS
+        env:
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+        shell: bash
+        run: |
+          mkdir -p ios/Resources/www
+          cp -r public/. ios/Resources/www/
+          if [ -n "$FIREBASE_WEB_API_KEY" ]; then
+            python3 -c 'import json, os; cfg = json.load(open("public/firebase-config.example.json", encoding="utf-8")); cfg["apiKey"] = os.environ["FIREBASE_WEB_API_KEY"]; open("ios/Resources/www/firebase-config.json", "w", encoding="utf-8").write(json.dumps(cfg, indent=2) + "\n")'
+          fi
+
+      - name: 🏗️ Generate Xcode project & build iOS app
+        working-directory: ios
+        shell: bash
+        run: |
+          xcodegen generate
+          xcodebuild \
+            -project ADMxTV.xcodeproj \
+            -scheme ADMxTV \
+            -sdk iphoneos \
+            -configuration Release \
+            MARKETING_VERSION="${{ needs.meta.outputs.semver }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
+            build
+
+      - name: 📦 Package unsigned IPA
+        shell: bash
+        run: |
+          mkdir -p dist ios/build/Payload
+          cp -R ios/build/Release-iphoneos/ADMxTV.app ios/build/Payload/
+          (cd ios/build && zip -r "../../dist/ADMxTV-${{ needs.meta.outputs.tag }}-ios-unsigned.ipa" Payload)
+
+      - name: ⬆️ Publish iOS IPA
+        env:
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          bash .github/scripts/upload-release-asset.sh "${{ needs.meta.outputs.tag }}" dist/*.ipa
+
+      - name: 📊 Publish iOS Matrix progress & ETA card
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          if command -v node >/dev/null 2>&1; then
+            node .github/scripts/abxag-progress.js \
+              --mode=job-card \
+              --job=ios \
+              --status="${{ job.status }}" \
+              --started="${{ steps.timer.outputs.started }}" \
+              --tag="${{ needs.meta.outputs.tag }}"
+          fi
+
+  live-monitor:
+    name: 🛰️ 06 // LIVE TELEMETRY • Progress & ETA
+    needs: meta
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - name: 📥 Checkout telemetry scripts
+        uses: actions/checkout@v4
+
+      - name: 🟢 Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 📡 Stream animated build percentage & ETA
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+        shell: bash
+        run: |
+          node .github/scripts/abxag-progress.js \
+            --mode=live \
+            --tag="${{ needs.meta.outputs.tag }}"
+
+  release-summary:
+    name: 🛸 07 // MISSION CONTROL • Release Intelligence
+    needs: [meta, build-web, build-android, build-desktop, build-ios, live-monitor]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout telemetry scripts
+        uses: actions/checkout@v4
+
+      - name: 🟢 Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 🛸 Generate ABxAG Mission Control report
+        env:
+          ACTIONS_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ABSUP_RELEASE_TOKEN || github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          TITLE: ${{ needs.meta.outputs.title }}
+          RES_META: ${{ needs.meta.result }}
+          RES_WEB: ${{ needs.build-web.result }}
+          RES_ANDROID: ${{ needs.build-android.result }}
+          RES_DESKTOP: ${{ needs.build-desktop.result }}
+          RES_IOS: ${{ needs.build-ios.result }}
+        shell: bash
+        run: |
+          node .github/scripts/abxag-progress.js \
+            --mode=final-report \
+            --tag="${{ needs.meta.outputs.tag }}"

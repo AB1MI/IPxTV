@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "FavoriteChannel": {
+      "title": "FavoriteChannel",
+      "description": "A user's synced favorite live TV channel or VOD movie persisted across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "channelName": {
+          "type": "string",
+          "description": "Display title of the channel or movie."
+        },
+        "streamUrl": {
+          "type": "string",
+          "description": "Direct HTTP/HTTPS stream URL."
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "Optional channel logo or movie poster URL."
+        },
+        "group": {
+          "type": "string",
+          "description": "Category group label (e.g., Sports, News, Movies)."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["live", "movie"],
+          "description": "Whether the favorite is a live broadcast or VOD movie."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when favorited (clients write FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (clients write FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "channelName",
+        "streamUrl",
+        "group",
+        "mediaType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserRegistration": {
+      "title": "UserRegistration",
+      "description": "Per-user telemetry marker preventing duplicate signed-in user counting across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in user."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["web", "android", "windows", "macos", "linux", "ios"],
+          "description": "Last active platform for the signed-in session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when first registered."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest active session."
+        }
+      },
+      "required": [
+        "userId",
+        "createdAt",
+        "lastSeenAt"
+      ]
+    },
+    "PublicMetrics": {
+      "title": "PublicMetrics",
+      "description": "Aggregate public usage and per-platform download counters displayed on /APPs and /Status.",
+      "type": "object",
+      "properties": {
+        "totalUsers": { "type": "integer" },
+        "guestUsers": { "type": "integer" },
+        "signedInUsers": { "type": "integer" },
+        "totalDownloads": { "type": "integer" },
+        "androidDownloads": { "type": "integer" },
+        "windowsDownloads": { "type": "integer" },
+        "macosDownloads": { "type": "integer" },
+        "linuxDownloads": { "type": "integer" },
+        "iosDownloads": { "type": "integer" },
+        "webDownloads": { "type": "integer" },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last increment."
+        }
+      },
+      "required": [
+        "totalUsers",
+        "guestUsers",
+        "signedInUsers",
+        "totalDownloads",
+        "androidDownloads",
+        "windowsDownloads",
+        "macosDownloads",
+        "linuxDownloads",
+        "iosDownloads",
+        "webDownloads",
+        "updatedAt"
+      ]
+    },
+    "ChannelStats": {
+      "title": "ChannelStats",
+      "description": "Real-time concurrent audience and cumulative view counters per channel across Android, Web, and Desktop.",
+      "type": "object",
+      "properties": {
+        "channelName": {
+          "type": "string",
+          "description": "Normalized display title of the channel or movie."
+        },
+        "group": {
+          "type": "string",
+          "description": "Category group label (e.g., Sports, News, Movies)."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["live", "movie"],
+          "description": "Whether the stream is a live channel or VOD movie."
+        },
+        "activeViewers": { "type": "integer" },
+        "totalViews": { "type": "integer" },
+        "peakViewers": { "type": "integer" },
+        "androidViewers": { "type": "integer" },
+        "webViewers": { "type": "integer" },
+        "desktopViewers": { "type": "integer" },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest viewer presence update."
+        }
+      },
+      "required": [
+        "channelName",
+        "group",
+        "mediaType",
+        "activeViewers",
+        "totalViews",
+        "peakViewers",
+        "androidViewers",
+        "webViewers",
+        "desktopViewers",
+        "updatedAt"
+      ]
+    },
+    "AiKnowledgePoolEntry": {
+      "title": "AiKnowledgePoolEntry",
+      "description": "Zero-PII anonymized AI search discovery mapping a normalized query to intent keywords and matched catalog channel names.",
+      "type": "object",
+      "properties": {
+        "normalizedQuery": {
+          "type": "string",
+          "description": "Lowercased normalized search query (2..100 chars)."
+        },
+        "displayQuery": {
+          "type": "string",
+          "description": "Sanitized display search query (2..100 chars)."
+        },
+        "intentKeywords": {
+          "type": "string",
+          "description": "Comma-safe keyword list stored as Firestore array (1..12 items)."
+        },
+        "matchedChannels": {
+          "type": "string",
+          "description": "Matched catalog channel names stored as Firestore array (1..12 items)."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["byok", "firebase_ai", "chrome_ai"],
+          "description": "Discovery origin tier."
+        },
+        "hits": {
+          "type": "integer",
+          "description": "Cumulative lookup hit counter incremented by +1 per cache hit."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "normalizedQuery",
+        "displayQuery",
+        "intentKeywords",
+        "matchedChannels",
+        "source",
+        "hits",
+        "updatedAt"
+      ]
+    },
+    "AiKnowledgeIndex": {
+      "title": "AiKnowledgeIndex",
+      "description": "Singleton capped discovery feed harvested by GitHub Actions to update global static ai-knowledge.json.",
+      "type": "object",
+      "properties": {
+        "entriesJson": {
+          "type": "string",
+          "description": "Bounded JSON array of anonymized recent query-to-channel discoveries (<= 24000 chars)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest feed update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "entriesJson",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserRegistration"
+      },
+      "description": "Per-user registration document for deduplicated audience telemetry."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": {
+        "$ref": "#/entities/FavoriteChannel"
+      },
+      "description": "Per-user synced Favorites channels subcollection."
+    },
+    "/public_metrics/{metricId}": {
+      "schema": {
+        "$ref": "#/entities/PublicMetrics"
+      },
+      "description": "Singleton 'live' telemetry document tracking total users, guest sessions, and per-device app downloads."
+    },
+    "/channel_stats/{channelKey}": {
+      "schema": {
+        "$ref": "#/entities/ChannelStats"
+      },
+      "description": "Per-channel real-time viewer count, peak concurrency, total views, and platform distribution."
+    },
+    "/ai_knowledge_pool/{queryHash}": {
+      "schema": {
+        "$ref": "#/entities/AiKnowledgePoolEntry"
+      },
+      "description": "Zero-PII anonymized AI query discovery cache keyed by deterministic query hash."
+    },
+    "/ai_knowledge_index/{indexId}": {
+      "schema": {
+        "$ref": "#/entities/AiKnowledgeIndex"
+      },
+      "description": "Singleton 'latest' discovery relay polled by GitHub Actions to publish global ai-knowledge.json."
+    }
+  }
+}

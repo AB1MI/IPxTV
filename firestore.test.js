@@ -1,0 +1,485 @@
+const {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds,
+} = require("@firebase/rules-unit-testing");
+const { test, before, after, beforeEach } = require("node:test");
+const fs = require("node:fs");
+
+let testEnv;
+const PROJECT_ID = process.env.GCP_PROJECT || "demo-no-project";
+const ALICE_UID = "alice_123";
+const BOB_UID = "bob_456";
+
+const [emulatorHost, emulatorPortStr] = (
+  process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085"
+).split(":");
+const emulatorPort = parseInt(emulatorPortStr, 10);
+
+before(async () => {
+  const rules = fs.readFileSync("./firestore.rules", "utf8");
+  testEnv = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    firestore: {
+      rules,
+      host: emulatorHost,
+      port: emulatorPort,
+    },
+  });
+});
+
+after(async () => {
+  if (testEnv) {
+    await testEnv.cleanup();
+  }
+});
+
+beforeEach(async () => {
+  if (testEnv) {
+    await testEnv.clearFirestore();
+  }
+});
+
+test("Unauthenticated user cannot read, list, create, or delete favorites", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const favRef = unauthDb.collection("users").doc(ALICE_UID).collection("favorites").doc("fav_espn_1");
+  await assertFails(unauthDb.collection("users").doc(ALICE_UID).collection("favorites").get());
+  await assertFails(favRef.get());
+  await assertFails(
+    favRef.set({
+      userId: ALICE_UID,
+      channelName: "ESPN HD",
+      streamUrl: "https://example.com/espn.m3u8",
+      logoUrl: "https://example.com/espn.png",
+      group: "Sports",
+      mediaType: "live",
+      createdAt: new Date(Date.now() - 1000),
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+  await assertFails(favRef.delete());
+});
+
+test("Authenticated owner can create, read, list, update, and delete valid favorite channels", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const favCol = aliceDb.collection("users").doc(ALICE_UID).collection("favorites");
+  const favDoc = favCol.doc("fav_tsports_hd");
+  const now = new Date(Date.now() - 5000);
+
+  await assertSucceeds(
+    favDoc.set({
+      userId: ALICE_UID,
+      channelName: "T Sports HD",
+      streamUrl: "https://example.com/tsports.m3u8",
+      logoUrl: "https://example.com/tsports.png",
+      group: "Sports",
+      mediaType: "live",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  await assertSucceeds(favCol.get());
+  await assertSucceeds(favDoc.get());
+
+  await assertSucceeds(
+    favDoc.update({
+      channelName: "T Sports FHD",
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  await assertSucceeds(favDoc.delete());
+});
+
+test("Authenticated user cannot read, list, update, or delete another user's favorites", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("users").doc(BOB_UID).collection("favorites").doc("fav_bob_1").set({
+      userId: BOB_UID,
+      channelName: "BBC World News",
+      streamUrl: "https://example.com/bbc.m3u8",
+      logoUrl: "",
+      group: "News",
+      mediaType: "live",
+      createdAt: new Date(Date.now() - 5000),
+      updatedAt: new Date(Date.now() - 5000),
+    });
+  });
+
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobFavCol = aliceDb.collection("users").doc(BOB_UID).collection("favorites");
+  const bobFavDoc = bobFavCol.doc("fav_bob_1");
+
+  await assertFails(bobFavCol.get());
+  await assertFails(bobFavDoc.get());
+  await assertFails(
+    bobFavDoc.update({
+      channelName: "Hijacked",
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+  await assertFails(bobFavDoc.delete());
+});
+
+test("Rejects shadow fields, @DocumentId id injection, cross-UID spoofing, invalid URLs, and tampered timestamps", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const favCol = aliceDb.collection("users").doc(ALICE_UID).collection("favorites");
+  const now = new Date(Date.now() - 5000);
+
+  // Ghost field / @DocumentId `id` injection
+  await assertFails(
+    favCol.doc("fav_ghost").set({
+      id: "fav_ghost",
+      userId: ALICE_UID,
+      channelName: "HBO",
+      streamUrl: "https://example.com/hbo.m3u8",
+      group: "Entertainment",
+      mediaType: "live",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Cross-user userId spoofing
+  await assertFails(
+    favCol.doc("fav_spoof").set({
+      userId: BOB_UID,
+      channelName: "HBO",
+      streamUrl: "https://example.com/hbo.m3u8",
+      group: "Entertainment",
+      mediaType: "live",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Invalid javascript: scheme in streamUrl
+  await assertFails(
+    favCol.doc("fav_xss").set({
+      userId: ALICE_UID,
+      channelName: "Bad Channel",
+      streamUrl: "javascript:alert(1)",
+      group: "General",
+      mediaType: "live",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Tampered future timestamp
+  await assertFails(
+    favCol.doc("fav_future").set({
+      userId: ALICE_UID,
+      channelName: "Future TV",
+      streamUrl: "https://example.com/future.m3u8",
+      group: "General",
+      mediaType: "live",
+      createdAt: new Date(Date.now() + 60000),
+      updatedAt: new Date(Date.now() + 60000),
+    })
+  );
+
+  // ID poisoning (>128 chars or invalid chars)
+  await assertFails(
+    favCol.doc("bad.id.with.dots").set({
+      userId: ALICE_UID,
+      channelName: "Dot TV",
+      streamUrl: "https://example.com/dot.m3u8",
+      group: "General",
+      mediaType: "live",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Immutable createdAt mutation on update
+  await assertSucceeds(
+    favCol.doc("fav_valid").set({
+      userId: ALICE_UID,
+      channelName: "Valid TV",
+      streamUrl: "https://example.com/valid.m3u8",
+      group: "General",
+      mediaType: "live",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+  await assertFails(
+    favCol.doc("fav_valid").update({
+      createdAt: new Date(Date.now() - 1000),
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+});
+
+test("User registration doc enforces owner isolation, immutable createdAt, and denies listing/deletion", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 4000);
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).set({
+      userId: ALICE_UID,
+      platform: "web",
+      createdAt: now,
+      lastSeenAt: now,
+    })
+  );
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).update({
+      platform: "android",
+      lastSeenAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  await assertFails(bobDb.collection("users").doc(ALICE_UID).get());
+  await assertFails(aliceDb.collection("users").get());
+  await assertFails(aliceDb.collection("users").doc(ALICE_UID).delete());
+});
+
+test("Public metrics doc allows get and +1 increments only while blocking list, delete, decrements, and bulk inflation", async () => {
+  const guestDb = testEnv.unauthenticatedContext().firestore();
+  const liveRef = guestDb.collection("public_metrics").doc("live");
+  const t1 = new Date(Date.now() - 4000);
+
+  await assertSucceeds(
+    liveRef.set({
+      totalUsers: 1,
+      guestUsers: 1,
+      signedInUsers: 0,
+      totalDownloads: 0,
+      androidDownloads: 0,
+      windowsDownloads: 0,
+      macosDownloads: 0,
+      linuxDownloads: 0,
+      iosDownloads: 0,
+      webDownloads: 0,
+      updatedAt: t1,
+    })
+  );
+
+  await assertSucceeds(liveRef.get());
+  await assertFails(guestDb.collection("public_metrics").get());
+  await assertFails(guestDb.collection("public_metrics").doc("other").get());
+
+  // Valid +1 download increment
+  await assertSucceeds(
+    liveRef.update({
+      totalDownloads: 1,
+      androidDownloads: 1,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Reject bulk jump (+50)
+  await assertFails(
+    liveRef.update({
+      totalDownloads: 51,
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Reject decrement
+  await assertFails(
+    liveRef.update({
+      totalUsers: 0,
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Reject deletion
+  await assertFails(liveRef.delete());
+});
+
+test("Channel stats doc supports real-time viewer enter/leave, peak tracking, and blocks listing, deletion, underflow, and bulk jumps", async () => {
+  const guestDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const validChannelKey = "ch_0123456789abcdef0123456789abcdef";
+  const channelRef = guestDb.collection("channel_stats").doc(validChannelKey);
+  const t1 = new Date(Date.now() - 4000);
+
+  // Create initial channel viewer stats (+1 active, +1 total, peak=1, android=1)
+  await assertSucceeds(
+    channelRef.set({
+      channelName: "T Sports HD",
+      group: "Sports",
+      mediaType: "live",
+      activeViewers: 1,
+      totalViews: 1,
+      peakViewers: 1,
+      androidViewers: 1,
+      webViewers: 0,
+      desktopViewers: 0,
+      updatedAt: t1,
+    })
+  );
+
+  // Single document read allowed; collection list & invalid doc IDs denied
+  await assertSucceeds(channelRef.get());
+  await assertFails(guestDb.collection("channel_stats").get());
+  await assertFails(guestDb.collection("channel_stats").doc("bad_id").get());
+
+  // Second viewer joins from Web -> active=2, total=2, peak=2, web=1
+  await assertSucceeds(
+    aliceDb.collection("channel_stats").doc(validChannelKey).update({
+      activeViewers: 2,
+      totalViews: 2,
+      peakViewers: 2,
+      webViewers: 1,
+      updatedAt: new Date(Date.now() - 2000),
+    })
+  );
+
+  // First viewer leaves -> active=1, android=0, peak stays 2
+  await assertSucceeds(
+    channelRef.update({
+      activeViewers: 1,
+      androidViewers: 0,
+      updatedAt: new Date(Date.now() - 1500),
+    })
+  );
+
+  // Second viewer leaves -> active=0, web=0
+  await assertSucceeds(
+    aliceDb.collection("channel_stats").doc(validChannelKey).update({
+      activeViewers: 0,
+      webViewers: 0,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Reject negative underflow on activeViewers
+  await assertFails(
+    channelRef.update({
+      activeViewers: -1,
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Reject bulk counter inflation (+10)
+  await assertFails(
+    channelRef.update({
+      activeViewers: 10,
+      totalViews: 12,
+      peakViewers: 10,
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Reject totalViews decrement
+  await assertFails(
+    channelRef.update({
+      totalViews: 1,
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Reject channelName mutation or @DocumentId ghost field
+  await assertFails(
+    channelRef.update({
+      channelName: "Hijacked Channel",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+  await assertFails(
+    guestDb.collection("channel_stats").doc("ch_fedcba9876543210fedcba9876543210").set({
+      id: "ch_fedcba9876543210fedcba9876543210",
+      channelName: "Ghost Field TV",
+      group: "News",
+      mediaType: "live",
+      activeViewers: 1,
+      totalViews: 1,
+      peakViewers: 1,
+      androidViewers: 0,
+      webViewers: 1,
+      desktopViewers: 0,
+      updatedAt: t1,
+    })
+  );
+
+  // Reject deletion
+  await assertFails(channelRef.delete());
+});
+
+test("AI knowledge pool and index enforce strict schema, non-listing, +1 hit increments, and deny deletion", async () => {
+  const guestDb = testEnv.unauthenticatedContext().firestore();
+  const validQueryId = "q_0123456789abcdef0123456789abcdef";
+  const poolRef = guestDb.collection("ai_knowledge_pool").doc(validQueryId);
+  const indexRef = guestDb.collection("ai_knowledge_index").doc("latest");
+  const t1 = new Date(Date.now() - 4000);
+
+  await assertSucceeds(
+    poolRef.set({
+      normalizedQuery: "live cricket bd",
+      displayQuery: "live cricket bd",
+      intentKeywords: ["cricket", "sports", "bangla"],
+      matchedChannels: ["T Sports HD", "GTV Live"],
+      source: "firebase_ai",
+      hits: 1,
+      updatedAt: t1,
+    })
+  );
+
+  await assertSucceeds(poolRef.get());
+  await assertFails(guestDb.collection("ai_knowledge_pool").get());
+  await assertFails(guestDb.collection("ai_knowledge_pool").doc("bad_query").get());
+
+  // Valid +1 hit increment
+  await assertSucceeds(
+    poolRef.update({
+      displayQuery: "Live Cricket BD",
+      intentKeywords: ["cricket", "sports", "bangla", "tsports"],
+      matchedChannels: ["T Sports HD", "GTV Live"],
+      source: "byok",
+      hits: 2,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Reject hit bulk jump (+10)
+  await assertFails(
+    poolRef.update({
+      hits: 12,
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Reject normalizedQuery mutation or ghost PII field
+  await assertFails(
+    poolRef.update({
+      normalizedQuery: "hijacked query",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+  await assertFails(
+    guestDb.collection("ai_knowledge_pool").doc("q_abcdefabcdefabcdefabcdefabcdefab").set({
+      normalizedQuery: "movies",
+      displayQuery: "movies",
+      intentKeywords: ["movie"],
+      matchedChannels: ["HBO"],
+      source: "byok",
+      hits: 1,
+      userId: ALICE_UID,
+      updatedAt: t1,
+    })
+  );
+
+  // Reject deletion
+  await assertFails(poolRef.delete());
+
+  // Singleton index doc 'latest'
+  await assertSucceeds(
+    indexRef.set({
+      entriesJson: JSON.stringify([
+        { q: "live cricket bd", kw: ["cricket", "sports"], ch: ["T Sports HD"], src: "firebase_ai" },
+      ]),
+      updatedAt: t1,
+    })
+  );
+  await assertSucceeds(indexRef.get());
+  await assertFails(guestDb.collection("ai_knowledge_index").get());
+  await assertFails(guestDb.collection("ai_knowledge_index").doc("other").get());
+  await assertFails(indexRef.delete());
+});
+
+

@@ -1,0 +1,445 @@
+{
+  "generatedAt": "2026-12-08T05:29:01.563Z",
+  "overallStatus": "operational",
+  "uptimePercent": 100,
+  "endpoints": [
+    {
+      "id": "gh_home",
+      "name": "GitHub Pages Home (/)",
+      "url": "https://admshub.github.io/IPTV/",
+      "status": "up",
+      "httpCode": 200,
+      "latencyMs": 218
+    },
+    {
+      "id": "gh_web",
+      "name": "GitHub Pages WEB (/WEB)",
+      "url": "https://admshub.github.io/IPTV/WEB/",
+      "status": "up",
+      "httpCode": 200,
+      "latencyMs": 175
+    },
+    {
+      "id": "gh_apps",
+      "name": "GitHub Pages APPs (/APPs)",
+      "url": "https://admshub.github.io/IPTV/APPs/",
+      "status": "up",
+      "httpCode": 200,
+      "latencyMs": 348
+    },
+    {
+      "id": "gh_roadmap",
+      "name": "GitHub Pages RoadMap (/RoadMap)",
+      "url": "https://admshub.github.io/IPTV/RoadMap/",
+      "status": "up",
+      "httpCode": 200,
+      "latencyMs": 159
+    },
+    {
+      "id": "gh_status",
+      "name": "GitHub Pages Status (/Status)",
+      "url": "https://admshub.github.io/IPTV/Status/",
+      "status": "up",
+      "httpCode": 200,
+      "latencyMs": 171
+    },
+    {
+      "id": "fb_home",
+      "name": "Firebase Hosting (livefyiptv.web.app)",
+      "url": "https://livefyiptv.web.app/",
+      "status": "up",
+      "httpCode": 404,
+      "latencyMs": 87
+    },
+    {
+      "id": "gh_api",
+      "name": "GitHub Releases API",
+      "url": "https://api.github.com/repos/ADMsHUB/IPTV/releases?per_page=1",
+      "status": "up",
+      "httpCode": 200,
+      "latencyMs": 368
+    },
+    {
+      "id": "hls_proxy",
+      "name": "HLS Proxy Worker",
+      "url": "https://white-meadow-5b0f.sksuruj345.workers.dev/",
+      "status": "up",
+      "httpCode": 400,
+      "latencyMs": 159
+    }
+  ],
+  "github": {
+    "latestTag": "v1.1.06.5",
+    "totalReleaseDownloads": 86,
+    "perPlatformDownloads": {
+      "android": 29,
+      "windows": 20,
+      "macos": 4,
+      "linux": 19,
+      "ios": 2,
+      "web": 12
+    }
+  },
+  "history": [
+    {
+      "ts": "2026-12-01T15:00:00Z",
+      "status": "up",
+      "uptime": 100,
+      "avgLatencyMs": 154
+    },
+    {
+      "ts": "2026-12-01T16:00:00Z",
+      "status": "up",
+      "uptime": 100,
+      "avgLatencyMs": 149
+    },
+    {
+      "ts": "2026-12-01T17:00:00Z",
+      "status": "up",
+      "uptime": 100,
+      "avgLatencyMs": 152
+    },
+    {
+      "ts": "2026-12-01T18:00:00Z",
+      "status": "up",
+      "uptime": 100,
+      "avgLatencyMs": 152
+    },
+    {
+      "timestamp": "2026-12-01T20:00:20.246Z",
+      "status": "up",
+      "avgLatencyMs": 221,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-01T20:25:19.624Z",
+      "status": "up",
+      "avgLatencyMs": 137,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-01T20:44:32.406Z",
+      "status": "up",
+      "avgLatencyMs": 156,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-01T21:38:41.780Z",
+      "status": "up",
+      "avgLatencyMs": 160,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-01T21:47:56.780Z",
+      "status": "up",
+      "avgLatencyMs": 187,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-01T21:55:26.903Z",
+      "status": "up",
+      "avgLatencyMs": 133,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-01T21:56:51.687Z",
+      "status": "up",
+      "avgLatencyMs": 105,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-02T08:14:06.774Z",
+      "status": "up",
+      "avgLatencyMs": 96,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-02T16:29:26.974Z",
+      "status": "up",
+      "avgLatencyMs": 218,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T08:29:20.216Z",
+      "status": "up",
+      "avgLatencyMs": 156,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T08:47:06.661Z",
+      "status": "up",
+      "avgLatencyMs": 157,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T15:25:51.770Z",
+      "status": "up",
+      "avgLatencyMs": 166,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T15:45:51.163Z",
+      "status": "up",
+      "avgLatencyMs": 152,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T16:37:54.304Z",
+      "status": "up",
+      "avgLatencyMs": 141,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T17:00:52.894Z",
+      "status": "up",
+      "avgLatencyMs": 144,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T17:53:09.371Z",
+      "status": "up",
+      "avgLatencyMs": 181,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T18:32:50.231Z",
+      "status": "up",
+      "avgLatencyMs": 213,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T18:34:34.156Z",
+      "status": "up",
+      "avgLatencyMs": 219,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T18:55:09.493Z",
+      "status": "up",
+      "avgLatencyMs": 153,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-03T19:08:30.594Z",
+      "status": "up",
+      "avgLatencyMs": 175,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-04T16:56:01.102Z",
+      "status": "up",
+      "avgLatencyMs": 173,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-04T19:47:10.339Z",
+      "status": "up",
+      "avgLatencyMs": 129,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-05T08:34:57.561Z",
+      "status": "up",
+      "avgLatencyMs": 107,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-05T09:53:03.592Z",
+      "status": "up",
+      "avgLatencyMs": 114,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-05T18:29:24.496Z",
+      "status": "up",
+      "avgLatencyMs": 131,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T00:39:35.281Z",
+      "status": "up",
+      "avgLatencyMs": 184,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T01:19:17.517Z",
+      "status": "up",
+      "avgLatencyMs": 97,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T01:44:02.863Z",
+      "status": "up",
+      "avgLatencyMs": 151,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T07:41:55.062Z",
+      "status": "up",
+      "avgLatencyMs": 156,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T08:19:22.405Z",
+      "status": "up",
+      "avgLatencyMs": 102,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T08:54:15.804Z",
+      "status": "up",
+      "avgLatencyMs": 113,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T17:30:55.281Z",
+      "status": "up",
+      "avgLatencyMs": 74,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T20:47:23.514Z",
+      "status": "up",
+      "avgLatencyMs": 164,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T21:07:02.209Z",
+      "status": "up",
+      "avgLatencyMs": 187,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T21:30:34.220Z",
+      "status": "up",
+      "avgLatencyMs": 178,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-06T23:40:39.216Z",
+      "status": "up",
+      "avgLatencyMs": 168,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T04:48:34.036Z",
+      "status": "up",
+      "avgLatencyMs": 203,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T05:54:01.892Z",
+      "status": "up",
+      "avgLatencyMs": 197,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T06:12:55.642Z",
+      "status": "up",
+      "avgLatencyMs": 119,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T06:49:57.249Z",
+      "status": "up",
+      "avgLatencyMs": 60,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T16:27:42.489Z",
+      "status": "up",
+      "avgLatencyMs": 197,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T16:32:34.027Z",
+      "status": "up",
+      "avgLatencyMs": 155,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T17:26:31.953Z",
+      "status": "up",
+      "avgLatencyMs": 205,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T17:56:48.976Z",
+      "status": "up",
+      "avgLatencyMs": 199,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T18:13:51.714Z",
+      "status": "up",
+      "avgLatencyMs": 215,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T18:40:27.191Z",
+      "status": "up",
+      "avgLatencyMs": 84,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-07T18:42:17.954Z",
+      "status": "up",
+      "avgLatencyMs": 212,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-08T05:29:01.562Z",
+      "status": "up",
+      "avgLatencyMs": 211,
+      "upCount": 8,
+      "totalCount": 8
+    }
+  ]
+}
