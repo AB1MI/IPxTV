@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-08T05:54:13.684Z",
-  "catalogCount": 6742,
+  "generatedAt": "2026-12-08T08:47:40.238Z",
+  "catalogCount": 6745,
   "learnedCount": 0,
   "synonyms": {
     "cricket": [
@@ -61,7 +61,10 @@
       "pakhtakor (uzb) vs tractor fc (irn) - matchday 6 - afc champions league elite 2026/27",
       "al wasl fc (uae) vs al ittihad club (ksa) - matchday 6 - afc champions league elite 2026/27",
       "al qadsiah club (ksa) vs al shamal sc (qat) - matchday 6 - afc champions league elite 2026/27",
-      "ptv sports"
+      "ptv sports",
+      "chattogram city fc fortis fc ltd. - matchday 7 - federation cup 2026/27",
+      "brothers union ltd abahani ltd. dhaka - matchday 7 - federation cup 2026/27",
+      "fakirerpool young mens club rahamatgonj mfs - matchday 7 - federation cup 2026/27"
     ],
     "ফুটবল": [
       "football",
@@ -640,6 +643,12 @@
     ]
   },
   "groupKeywords": {
+    "football": [
+      "Chattogram City FC Fortis FC Ltd. - MATCHDAY 7 - Federation Cup 2026/27",
+      "Brothers Union Ltd Abahani Ltd. Dhaka - MATCHDAY 7 - Federation Cup 2026/27",
+      "Fakirerpool Young Mens Club Rahamatgonj MFS - MATCHDAY 7 - Federation Cup 2026/27",
+      "PTV Sports"
+    ],
     "welcome to playz tv | new app": [
       "Welcome to PlayZ TV"
     ],
@@ -831,9 +840,6 @@
       "Bangla Radio",
       "Saudia Radio",
       "Radio BBC"
-    ],
-    "football": [
-      "PTV Sports"
     ],
     "unknown": [
       "Deshi TV (720p)",
