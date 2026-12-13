@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-12T09:12:54.552Z",
-  "catalogCount": 6758,
+  "generatedAt": "2026-12-13T03:58:41.311Z",
+  "catalogCount": 6742,
   "learnedCount": 0,
   "synonyms": {
     "cricket": [
@@ -606,7 +606,8 @@
       "pluto tv franchise favorites",
       "pluto tv icons",
       "star trek: the motion pictures",
-      "pluto tv action"
+      "pluto tv action",
+      "ufc 335"
     ],
     "distrotv": [
       "china travel",
@@ -684,23 +685,19 @@
       "2nd t20i - 12 dec 2026 [eng] - bangladesh women's tour of new zealand 2026"
     ],
     "mma": [
-      "zouad vs diani - pfl mena - pfl 2026"
+      "zouad vs diani - pfl mena - pfl 2026",
+      "oliveira vs lopes - ufc 335 - ufc 2026"
     ]
   },
   "groupKeywords": {
     "cricket": [
       "Australia vs New Zealand - 1st Test - New Zealand Tour of Australia 2026/27"
     ],
-    "football": [
-      "Arambagh Krira Shangha vs Fortis FC Ltd. - Round 8 - Bangladesh Football League 2026/27",
-      "Fakirerpool Young Mens Club vs Abahani Ltd. Dhaka - Round 8 - Bangladesh Football League 2026/27",
-      "PTV Sports"
+    "mma": [
+      "Oliveira vs Lopes - UFC 335 - UFC 2026"
     ],
     "welcome to playz tv | new app": [
       "Welcome to PlayZ TV"
-    ],
-    "live event": [
-      "2nd T20I - 12 Dec 2026 [ENG] - Bangladesh Women's Tour of New Zealand 2026"
     ],
     "akash go": [
       "Ekushey TV",
@@ -878,7 +875,8 @@
       "Rongeen TV",
       "DD Bangla",
       "Enter 10 Bangla",
-      "Zee Bangla Sonar"
+      "Zee Bangla Sonar",
+      "Sananda TV"
     ],
     "radio": [
       "Spice FM",
@@ -890,10 +888,13 @@
       "Saudia Radio",
       "Radio BBC"
     ],
+    "football": [
+      "PTV Sports"
+    ],
     "unknown": [
       "Deshi TV (720p)",
-      "M3U World 4K (1080p)",
       "Rajdhani TV (1080p)",
+      "M3U World 4K (1080p)",
       "Ekushey TV (480p)"
     ],
     "india": [
@@ -1129,6 +1130,7 @@
       "Cowboy+ Sports (720p)"
     ],
     "plutotv-all": [
+      "UFC 335",
       "Pluto TV Trending Now",
       "Pluto TV Spotlight",
       "Pluto TV Franchise Favorites",
@@ -1145,8 +1147,7 @@
       "BET Visionaries",
       "Pluto TV Crime Movies",
       "Pluto TV Thrillers",
-      "Pluto TV Horror",
-      "Pluto TV Terror"
+      "Pluto TV Horror"
     ],
     "distrotv": [
       "China Travel",
@@ -1294,21 +1295,6 @@
     ],
     "crichd": [
       "Fallback Channel"
-    ],
-    "bd": [
-      "India vs Indonesia - 11 Dec 2026 [ENG] - DP World Women's U19 Asia Cup 2026",
-      "AfrAsia Bank Mauritius Open - Day 2 - 11 Dec 2026 [ENG] - DP World Tour",
-      "T Sports (1080p) (1) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2) (2)",
-      "T Sports (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3) (3)",
-      "T Sports HD (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4) (4)",
-      "T Sports HD (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5) (5)",
-      "T Sports 7 (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6) (6)",
-      "T Sports HD (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7) (7)",
-      "T Sports HD (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8) (8)",
-      "T Sports HD (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9) (9)",
-      "T Sports (720p) (10) (10) (10) (10) (10) (10) (10) (10) (10) (10) (10) (10) (10) (10) (10)",
-      "T Sports HD (11) (11) (11) (11) (11) (11) (11) (11) (11) (11) (11)",
-      "Sananda TV"
     ],
     "samsungtvplus-all": [
       "X-MAS Mix",
