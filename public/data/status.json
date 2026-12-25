@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T21:11:14.151Z",
+  "generatedAt": "2026-12-25T02:17:43.249Z",
   "overallStatus": "operational",
   "uptimePercent": 100,
   "endpoints": [
@@ -9,7 +9,7 @@
       "url": "https://admshub.github.io/IPTV/",
       "status": "up",
       "httpCode": 200,
-      "latencyMs": 254
+      "latencyMs": 184
     },
     {
       "id": "gh_web",
@@ -17,7 +17,7 @@
       "url": "https://admshub.github.io/IPTV/WEB/",
       "status": "up",
       "httpCode": 200,
-      "latencyMs": 192
+      "latencyMs": 119
     },
     {
       "id": "gh_apps",
@@ -25,7 +25,7 @@
       "url": "https://admshub.github.io/IPTV/APPs/",
       "status": "up",
       "httpCode": 200,
-      "latencyMs": 187
+      "latencyMs": 170
     },
     {
       "id": "gh_roadmap",
@@ -33,7 +33,7 @@
       "url": "https://admshub.github.io/IPTV/RoadMap/",
       "status": "up",
       "httpCode": 200,
-      "latencyMs": 199
+      "latencyMs": 167
     },
     {
       "id": "gh_status",
@@ -41,7 +41,7 @@
       "url": "https://admshub.github.io/IPTV/Status/",
       "status": "up",
       "httpCode": 200,
-      "latencyMs": 216
+      "latencyMs": 127
     },
     {
       "id": "fb_home",
@@ -49,15 +49,15 @@
       "url": "https://livefyiptv.web.app/",
       "status": "up",
       "httpCode": 200,
-      "latencyMs": 217
+      "latencyMs": 132
     },
     {
       "id": "gh_api",
       "name": "GitHub Releases API",
       "url": "https://api.github.com/repos/ADMsHUB/IPTV/releases?per_page=1",
       "status": "up",
-      "httpCode": 200,
-      "latencyMs": 290
+      "httpCode": 403,
+      "latencyMs": 58
     },
     {
       "id": "hls_proxy",
@@ -65,7 +65,7 @@
       "url": "https://white-meadow-5b0f.sksuruj345.workers.dev/",
       "status": "up",
       "httpCode": 400,
-      "latencyMs": 223
+      "latencyMs": 76
     }
   ],
   "github": {
@@ -81,13 +81,6 @@
     }
   },
   "history": [
-    {
-      "timestamp": "2026-12-01T21:56:51.687Z",
-      "status": "up",
-      "avgLatencyMs": 105,
-      "upCount": 8,
-      "totalCount": 8
-    },
     {
       "timestamp": "2026-12-02T08:14:06.774Z",
       "status": "up",
@@ -708,6 +701,13 @@
       "timestamp": "2026-12-24T21:11:14.151Z",
       "status": "up",
       "avgLatencyMs": 222,
+      "upCount": 8,
+      "totalCount": 8
+    },
+    {
+      "timestamp": "2026-12-25T02:17:43.249Z",
+      "status": "up",
+      "avgLatencyMs": 129,
       "upCount": 8,
       "totalCount": 8
     }
