@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T21:55:11.707Z",
+  "generatedAt": "2026-12-28T04:58:42.618Z",
   "catalogCount": 6748,
   "learnedCount": 0,
   "synonyms": {
@@ -817,6 +817,9 @@
     ]
   },
   "groupKeywords": {
+    "cricket": [
+      "Australia vs New Zealand - 3rd Test - New Zealand Tour of Australia 2026/27"
+    ],
     "welcome to playz tv | new app": [
       "Welcome to PlayZ TV"
     ],
@@ -881,9 +884,9 @@
       "[BD] Sony Entertainment Television",
       "[BD] Toffee Movies",
       "[BD] EPL channel 1",
-      "[BD] EPL channel 2",
-      "[BD] EPL channel 3",
-      "[BD] Sony Ten Sports 1 HD"
+      "[BD] Sony Ten Sports 1 HD",
+      "[BD] Sony Ten Sports 5 HD",
+      "[BD] Sony Ten Cricket"
     ],
     "news": [
       "Jamuna TV",
@@ -1065,6 +1068,9 @@
       "Entrepreneur TV (720p)",
       "ES.TV (720p)",
       "FaithNFreedomTV (720p)"
+    ],
+    "bd": [
+      "Ekushey TV (480p)"
     ],
     "tvpass": [
       "A&E US Eastern Feed SD",
