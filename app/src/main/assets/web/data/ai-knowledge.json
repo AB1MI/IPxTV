@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-30T05:10:57.820Z",
-  "catalogCount": 7222,
+  "generatedAt": "2026-12-30T13:45:08.515Z",
+  "catalogCount": 7226,
   "learnedCount": 0,
   "synonyms": {
     "cricket": [
@@ -823,14 +823,11 @@
     ]
   },
   "groupKeywords": {
-    "cricket": [
-      "Australia vs New Zealand - 3rd Test - New Zealand Tour of Australia 2026/27"
-    ],
     "welcome to playz tv | new app": [
       "Welcome to PlayZ TV"
     ],
     "live event": [
-      "Northern Brave vs Central Hinds - 30 Dec 2026  [ENG] - Women's Super Smash 2026/27"
+      "Northern Brave vs Central Stags - 30 Dec 2026  [ENG] - Men's Super Smash 2026/27"
     ],
     "akash go": [
       "Ekushey TV",
@@ -1024,14 +1021,14 @@
       "PTV Sports"
     ],
     "unknown": [
-      "RTV (720p)",
       "Deshi TV (720p)",
+      "RTV (720p)",
       "Rajdhani TV (1080p)",
       "Ekushey TV (480p)"
     ],
     "india": [
-      "Pardesi TV",
       "Sony TV HD",
+      "Pardesi TV",
       "Bhojpuri Cinema"
     ],
     "others": [
@@ -1079,6 +1076,9 @@
       "Entrepreneur TV (720p)",
       "ES.TV (720p)",
       "FaithNFreedomTV (720p)"
+    ],
+    "bd": [
+      "Northern Brave vs Central Hinds - 30 Dec 2026  [ENG] - Women's Super Smash 2026/27"
     ],
     "tvpass": [
       "A&E US Eastern Feed SD",
@@ -1257,8 +1257,8 @@
       "مسلسلات",
       "أكشن",
       "Deal Or No Deal US",
-      "Lovin Dubai",
-      "حكايات"
+      "حكايات",
+      "سولد أوت"
     ],
     "samsung": [
       "SBS 순풍산부인과",
@@ -1431,7 +1431,9 @@
       "245 Love Wine"
     ],
     "roku-all": [
+      "Yahoo! Finance",
       "Newsmax 2",
+      "Huberman Lab Network",
       "AYM Sports 3 USA",
       "DraftKings",
       "Swerve Sports Talk",
@@ -1446,9 +1448,7 @@
       "Life with Derek",
       "GREAT Comedy",
       "Ebony",
-      "First 48",
-      "TruBlu Crime Channel",
-      "Live PD: Presents"
+      "First 48"
     ],
     "yupptv": [
       "PlayZ TV"
