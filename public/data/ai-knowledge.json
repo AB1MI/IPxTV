@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T23:17:30.193Z",
-  "catalogCount": 7204,
+  "generatedAt": "2027-01-02T05:01:23.990Z",
+  "catalogCount": 7195,
   "learnedCount": 0,
   "synonyms": {
     "cricket": [
@@ -834,6 +834,9 @@
     "welcome to playz tv | new app": [
       "Welcome to PlayZ TV"
     ],
+    "live event": [
+      "Day 2 - 2 Jan 2027 [ENG] - United Cup 2027"
+    ],
     "akash go": [
       "Ekushey TV",
       "Deepto TV",
@@ -1028,7 +1031,6 @@
     ],
     "unknown": [
       "Deshi TV (720p)",
-      "Rajdhani TV (1080p)",
       "Ekushey TV (480p)"
     ],
     "india": [
@@ -1066,7 +1068,6 @@
       "Pluto TV Spotlight",
       "Pluto TV Franchise Favorites",
       "Pluto TV Icons",
-      "Star Trek: The Motion Pictures",
       "Pluto TV Action",
       "Pluto TV Reaction",
       "Pluto TV Fantastic",
@@ -1079,7 +1080,8 @@
       "Pluto TV Crime Movies",
       "Pluto TV Thrillers",
       "Pluto TV Horror",
-      "Pluto TV Terror"
+      "Pluto TV Terror",
+      "Pluto TV Recent Releases"
     ],
     "distrotv": [
       "Daystar TV",
